@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COGNITA — Dasturchi Bilim Laboratoriyasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14;
+    --bg-2:#080A0F;
+    --panel:#12161F;
+    --panel-2:#171C28;
+    --border:#242B3A;
+    --border-soft:#1B2130;
+    --violet:#7C5CFF;
+    --violet-soft:rgba(124,92,255,.14);
+    --cyan:#00E5C7;
+    --cyan-soft:rgba(0,229,199,.14);
+    --amber:#FFB454;
+    --red:#FF5C7A;
+    --text:#E8EAF0;
+    --muted:#8890A6;
+    --muted-2:#565E75;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(124,92,255,.10), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(0,229,199,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--violet);color:#fff;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+
+  /* ---------- layout shell ---------- */
+  .shell{max-width:920px;margin:0 auto;padding:36px 24px 80px;min-height:100vh;display:flex;flex-direction:column;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:.5px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:blink 2.2s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .gear-btn{width:36px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.2s;}
+  .gear-btn:hover{color:var(--cyan);border-color:var(--cyan);}
+
+  /* ---------- pulse waveform (signature element) ---------- */
+  .pulse-wrap{width:100%;height:46px;position:relative;margin-bottom:6px;}
+  .pulse-wrap svg{width:100%;height:100%;display:block;}
+  .pulse-line{fill:none;stroke:url(#pulseGrad);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(124,92,255,.5));}
+
+  /* ---------- panels / cards ---------- */
+  .panel{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .panel::before{
+    content:"";position:absolute;inset:0;border-radius:18px;padding:1px;
+    background:linear-gradient(135deg,rgba(124,92,255,.25),transparent 40%,transparent 60%,rgba(0,229,199,.2));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--cyan);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--cyan);}
+  h1.title{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.15;margin-bottom:10px;}
+  p.lead{color:var(--muted);font-size:15px;line-height:1.6;max-width:520px;margin-bottom:28px;}
+
+  /* ---------- form ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr;}}
+  .field{margin-bottom:20px;}
+  .field label{display:block;font-size:12px;font-family:var(--font-mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+  .field input[type=text],.field input[type=number],.field select{
+    width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;
+    padding:13px 14px;color:var(--text);font-size:15px;font-family:var(--font-body);transition:.2s;
+  }
+  .field input:focus,.field select:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft);outline:none;}
+  .chip-grid{display:flex;flex-wrap:wrap;gap:9px;}
+  .chip{
+    padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--bg-2);
+    color:var(--muted);font-size:13.5px;font-weight:500;transition:.15s;user-select:none;
+  }
+  .chip:hover{border-color:var(--muted-2);color:var(--text);}
+  .chip.active{background:var(--violet-soft);border-color:var(--violet);color:#fff;}
+  .chip.active svg{opacity:1;}
+  .other-lang-input{margin-top:10px;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:15px 28px;border-radius:12px;border:none;font-weight:600;font-size:15px;
+    font-family:var(--font-display);letter-spacing:.3px;transition:.2s;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--violet),#5A3FD9);color:#fff;box-shadow:0 8px 24px -8px rgba(124,92,255,.6);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px -8px rgba(124,92,255,.75);}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn-block{width:100%;}
+  .err-text{color:var(--red);font-size:13px;margin-top:6px;font-family:var(--font-mono);}
+
+  /* ---------- generating / loading ---------- */
+  .loading-wrap{text-align:center;padding:60px 20px;}
+  .scan-ring{width:100px;height:100px;margin:0 auto 28px;position:relative;}
+  .scan-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .scan-ring circle{fill:none;stroke-width:3;}
+  .scan-ring .track{stroke:var(--border);}
+  .scan-ring .prog{stroke:url(#pulseGrad);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:220;animation:spin 1.4s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .scan-ring .prog{transform-origin:50% 50%;}
+  .loading-title{font-family:var(--font-display);font-weight:700;font-size:20px;margin-bottom:8px;}
+  .loading-sub{color:var(--muted);font-size:14px;font-family:var(--font-mono);}
+
+  /* ---------- ready screen ---------- */
+  .ready-stats{display:flex;gap:14px;margin:26px 0;flex-wrap:wrap;}
+  .stat-pill{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;flex:1;min-width:120px;}
+  .stat-pill .num{font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--cyan);}
+  .stat-pill .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  /* ---------- quiz screen ---------- */
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .qcounter{font-family:var(--font-mono);font-size:13px;color:var(--muted);letter-spacing:1px;}
+  .qcounter b{color:var(--text);}
+  .timer{font-family:var(--font-mono);font-size:13px;color:var(--amber);display:flex;align-items:center;gap:6px;}
+  .progress-track{height:5px;background:var(--border-soft);border-radius:99px;overflow:hidden;margin-bottom:30px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:99px;transition:width .35s ease;}
+  .diff-tag{display:inline-block;font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:16px;}
+  .diff-oson{background:rgba(0,229,199,.12);color:var(--cyan);}
+  .diff-orta{background:rgba(255,180,84,.12);color:var(--amber);}
+  .diff-qiyin{background:rgba(255,92,122,.12);color:var(--red);}
+  .qtext{font-family:var(--font-display);font-size:22px;font-weight:600;line-height:1.4;margin-bottom:26px;}
+  .options{display:flex;flex-direction:column;gap:11px;}
+  .opt{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;
+    border:1px solid var(--border);background:var(--bg-2);text-align:left;transition:.15s;
+  }
+  .opt:hover{border-color:var(--muted-2);}
+  .opt .letter{
+    width:28px;height:28px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;color:var(--muted);flex-shrink:0;
+  }
+  .opt.selected{border-color:var(--violet);background:var(--violet-soft);}
+  .opt.selected .letter{background:var(--violet);color:#fff;border-color:var(--violet);}
+  .opt-text{font-size:15px;color:var(--text);}
+  .quiz-nav{display:flex;justify-content:flex-end;margin-top:30px;}
+
+  /* ---------- results ---------- */
+  .score-hero{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:10px;}
+  .ring-big{position:relative;width:150px;height:150px;flex-shrink:0;}
+  .ring-big svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .ring-big circle{fill:none;stroke-width:9;}
+  .ring-big .track{stroke:var(--border-soft);}
+  .ring-big .prog{stroke:url(#pulseGrad);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.16,1,.3,1);}
+  .ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-num .n{font-family:var(--font-display);font-size:34px;font-weight:700;}
+  .ring-num .s{font-size:11px;color:var(--muted);font-family:var(--font-mono);letter-spacing:1px;}
+  .level-badge{font-family:var(--font-mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,180,84,.35);background:rgba(255,180,84,.08);padding:6px 14px;border-radius:99px;display:inline-block;margin-bottom:10px;}
+
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0;}
+  @media(max-width:700px){.metric-grid{grid-template-columns:repeat(2,1fr);}}
+  .metric-card{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .metric-card .m-label{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+  .metric-card .m-value{font-family:var(--font-display);font-size:26px;font-weight:700;margin-bottom:8px;}
+  .bar-track{height:6px;background:var(--border-soft);border-radius:99px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--cyan));}
+
+  .section-block{margin-top:34px;}
+  .section-block h3{font-family:var(--font-display);font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .section-block h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);}
+  .tag-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag{padding:8px 13px;border-radius:9px;background:var(--bg-2);border:1px solid var(--border);font-size:13.5px;}
+  .tag.strength{border-color:rgba(0,229,199,.3);color:var(--cyan);}
+  .tag.weak{border-color:rgba(255,92,122,.3);color:var(--red);}
+  .summary-text{color:var(--text);font-size:15px;line-height:1.75;background:var(--bg-2);border:1px solid var(--border);border-left:3px solid var(--violet);border-radius:10px;padding:18px 20px;}
+  .recommend-text{color:var(--muted);font-size:14.5px;line-height:1.75;margin-top:8px;}
+
+  .breakdown-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border-soft);}
+  .breakdown-row:last-child{border-bottom:none;}
+  .bd-num{font-family:var(--font-mono);font-size:12px;color:var(--muted-2);width:26px;}
+  .bd-q{flex:1;font-size:13.5px;color:var(--text);}
+  .bd-status{font-family:var(--font-mono);font-size:11px;padding:3px 9px;border-radius:6px;flex-shrink:0;}
+  .bd-correct{background:rgba(0,229,199,.12);color:var(--cyan);}
+  .bd-wrong{background:rgba(255,92,122,.12);color:var(--red);}
+  .bd-time{font-family:var(--font-mono);font-size:11px;color:var(--muted-2);width:46px;text-align:right;flex-shrink:0;}
+
+  .footer-actions{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;}
+
+  /* ---------- settings modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(5,6,10,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px;max-width:440px;width:100%;}
+  .modal h3{font-family:var(--font-display);margin-bottom:16px;font-size:18px;}
+  .modal .field label{margin-bottom:6px;}
+  .modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+
+  .hidden{display:none !important;}
+  .fade-in{animation:fadeIn .4s ease both;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .foot-note{margin-top:auto;padding-top:40px;text-align:center;color:var(--muted-2);font-size:12px;font-family:var(--font-mono);}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C5CFF"/>
+      <stop offset="100%" stop-color="#00E5C7"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> COGNITA</div>
+    <button class="gear-btn" id="settingsBtn" title="Sozlamalar">⚙</button>
+  </div>
+
+  <div class="pulse-wrap"><svg viewBox="0 0 400 46" preserveAspectRatio="none"><path id="pulsePath" class="pulse-line" d="M0,23 L400,23"/></svg></div>
+
+  <!-- ============ ONBOARDING ============ -->
+  <div id="screen-onboarding" class="panel fade-in">
+    <div class="eyebrow">Bosqich 01 / Profil</div>
+    <h1 class="title">Bilim laboratoriyangizga xush kelibsiz</h1>
+    <p class="lead">Ma'lumotlaringiz asosida sun'iy intellekt sizga mos 30 ta savol tayyorlaydi — so'ng javoblaringiz tezlik, mantiq va bilim chuqurligi bo'yicha tahlil qilinadi.</p>
+
+    <form id="profileForm">
+      <div class="grid2">
+        <div class="field">
+          <label for="ism">Ism</label>
+          <input type="text" id="ism" required placeholder="Masalan: Aziz">
+        </div>
+        <div class="field">
+          <label for="familiya">Familiya</label>
+          <input type="text" id="familiya" required placeholder="Masalan: Karimov">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="yosh">Yoshingiz</label>
+          <input type="number" id="yosh" required min="10" max="90" placeholder="Masalan: 24">
+        </div>
+        <div class="field">
+          <label for="tajriba">Tajriba (necha yil)</label>
+          <input type="number" id="tajriba" required min="0" max="50" step="0.5" placeholder="Masalan: 2">
+        </div>
+      </div>
+      <div class="field">
+        <label>Bilgan dasturlash tillaringiz</label>
+        <div class="chip-grid" id="langChips">
+          <!-- filled by JS -->
+        </div>
+        <input type="text" class="other-lang-input" id="otherLang" placeholder="Boshqa til bo'lsa, shu yerga yozing (vergul bilan)">
+      </div>
+      <div id="formErr" class="err-text hidden"></div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">Savollarni generatsiya qilish →</button>
+    </form>
+  </div>
+
+  <!-- ============ GENERATING ============ -->
+  <div id="screen-generating" class="panel fade-in hidden">
+    <div class="loading-wrap">
+      <div class="scan-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="45"/>
+          <circle class="prog" cx="50" cy="50" r="45"/>
+        </svg>
+      </div>
+      <div class="loading-title" id="genTitle">Profilingiz tahlil qilinmoqda…</div>
+      <div class="loading-sub" id="genSub">Gemini sizga mos savollarni tuzmoqda</div>
+    </div>
+  </div>
+
+  <!-- ============ READY ============ -->
+  <div id="screen-ready" class="panel fade-in hidden">
+    <div class="eyebrow">Bosqich 02 / Tayyorgarlik</div>
+    <h1 class="title">Savollar generatsiya qilindi ✅</h1>
+    <p class="lead" id="readyLead">30 ta savol sizning profilingizga moslab tayyorlandi. Har bir savolga sarflagan vaqtingiz ham hisobga olinadi — shoshilmang, lekin cho'zmang.</p>
+    <div class="ready-stats">
+      <div class="stat-pill"><div class="num">30</div><div class="lbl">jami savol</div></div>
+      <div class="stat-pill"><div class="num" id="readyName">—</div><div class="lbl">nomzod</div></div>
+      <div class="stat-pill"><div class="num">4</div><div class="lbl">variantdan 1</div></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="startQuizBtn">Tayyorman — Boshlash →</button>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div id="screen-quiz" class="panel fade-in hidden">
+    <div class="quiz-top">
+      <div class="qcounter">SAVOL <b id="qNum">1</b> / 30</div>
+      <div class="timer">⏱ <span id="qTimer">00:00</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:3.3%"></div></div>
+    <div id="diffTag" class="diff-tag diff-oson">oson</div>
+    <div class="qtext" id="qText">Savol matni...</div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="quiz-nav">
+      <button class="btn btn-primary" id="nextBtn" disabled>Keyingisi →</button>
+    </div>
+  </div>
+
+  <!-- ============ ANALYZING ============ -->
+  <div id="screen-analyzing" class="panel fade-in hidden">
+    <div class="loading-wrap">
+      <div class="scan-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="45"/>
+          <circle class="prog" cx="50" cy="50" r="45"/>
+        </svg>
+      </div>
+      <div class="loading-title">Natijalaringiz tahlil qilinmoqda…</div>
+      <div class="loading-sub">Tezlik, mantiq va bilim darajasi baholanmoqda</div>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div id="screen-results" class="panel fade-in hidden">
+    <div class="eyebrow">Bosqich 03 / Natija</div>
+    <div class="score-hero">
+      <div class="ring-big">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="52"/>
+          <circle class="prog" id="ringProg" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/>
+        </svg>
+        <div class="ring-num"><div class="n" id="overallScoreNum">0</div><div class="s">UMUMIY BALL</div></div>
+      </div>
+      <div>
+        <div class="level-badge" id="levelBadge">Baholanmoqda</div>
+        <h1 class="title" id="resultsName" style="font-size:26px;">Natijangiz tayyor</h1>
+        <p class="lead" id="resultsSub" style="margin-bottom:0;">—</p>
+      </div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card"><div class="m-label">Tezlik</div><div class="m-value" id="mSpeed">0</div><div class="bar-track"><div class="bar-fill" id="bSpeed" style="width:0%"></div></div></div>
+      <div class="metric-card"><div class="m-label">Bilim</div><div class="m-value" id="mKnow">0</div><div class="bar-track"><div class="bar-fill" id="bKnow" style="width:0%"></div></div></div>
+      <div class="metric-card"><div class="m-label">Fikrlash</div><div class="m-value" id="mThink">0</div><div class="bar-track"><div class="bar-fill" id="bThink" style="width:0%"></div></div></div>
+      <div class="metric-card"><div class="m-label">IQ (taxminiy)</div><div class="m-value" id="mIQ">0</div><div class="bar-track"><div class="bar-fill" id="bIQ" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="summary-text" id="summaryText">—</div>
+    <p class="recommend-text" id="recommendText"></p>
+
+    <div class="section-block">
+      <h3>Kuchli tomonlar</h3>
+      <div class="tag-list" id="strengthsList"></div>
+    </div>
+    <div class="section-block">
+      <h3>Rivojlantirish kerak</h3>
+      <div class="tag-list" id="weaknessesList"></div>
+    </div>
+
+    <div class="section-block">
+      <h3>Savollar bo'yicha statistika</h3>
+      <div id="breakdownList"></div>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn btn-ghost" id="restartBtn">Qaytadan boshlash</button>
+    </div>
+  </div>
+
+  <div class="foot-note">COGNITA · Gemini AI asosida ishlaydigan bilim baholash tizimi</div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-overlay hidden" id="settingsModal">
+  <div class="modal">
+    <h3>Sozlamalar</h3>
+    <div class="field">
+      <label for="apiKeyInput">Gemini API kaliti</label>
+      <input type="text" id="apiKeyInput" placeholder="AIza...">
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="modelInput">Model nomi</label>
+      <input type="text" id="modelInput" placeholder="gemini-2.5-flash">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="closeSettings">Bekor qilish</button>
+      <button class="btn btn-primary" id="saveSettings">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- config ---------------- */
+  const state = {
+    apiKey: "AQ.Ab8RN6KKNSmGDDU0ANBJiMENeBo3nw3yDkhv8Tlnal73VPZtZA",
+    model: "gemini-3.6-flash",
+    profile: null,
+    questions: [],
+    currentIndex: 0,
+    answers: [], // {question, options, correctIndex, chosenIndex, correct, difficulty, topic, timeMs}
+    qStartTime: 0,
+    timerInterval: null
+  };
+
+  const LANGS = ["JavaScript","Python","Java","C++","C#","PHP","Go","Rust","TypeScript","Kotlin","Swift","Ruby","SQL","Dart"];
+
+  /* ---------------- helpers ---------------- */
+  const $ = id => document.getElementById(id);
+  function show(id){ document.querySelectorAll('.shell > .panel').forEach(p=>p.classList.add('hidden')); const el = $(id); el.classList.remove('hidden'); el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in'); }
+  function fmtTime(ms){ const s = Math.floor(ms/1000); const m = Math.floor(s/60); const r = s%60; return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0'); }
+
+  function animatePulse(intensity){
+    const path = $('pulsePath');
+    let pts = "M0,23 ";
+    const segs = 40;
+    for(let i=0;i<=segs;i++){
+      const x = (400/segs)*i;
+      const spike = (i>16 && i<24) ? (Math.sin((i-16)/8*Math.PI) * intensity) : (Math.sin(i*0.7)*2);
+      pts += `L${x.toFixed(1)},${(23-spike).toFixed(1)} `;
+    }
+    path.setAttribute('d', pts.trim());
+  }
+  let pulseAnim = 6;
+  setInterval(()=>{ pulseAnim = 6 + Math.random()*10; animatePulse(pulseAnim); }, 900);
+  animatePulse(6);
+
+  /* ---------------- language chips ---------------- */
+  const selectedLangs = new Set();
+  function renderChips(){
+    const wrap = $('langChips');
+    wrap.innerHTML = "";
+    LANGS.forEach(lang=>{
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.textContent = lang;
+      chip.addEventListener('click', ()=>{
+        if(selectedLangs.has(lang)){ selectedLangs.delete(lang); chip.classList.remove('active'); }
+        else { selectedLangs.add(lang); chip.classList.add('active'); }
+      });
+      wrap.appendChild(chip);
+    });
+  }
+  renderChips();
+
+  /* ---------------- settings modal ---------------- */
+  $('settingsBtn').addEventListener('click', ()=>{
+    $('apiKeyInput').value = state.apiKey;
+    $('modelInput').value = state.model;
+    $('settingsModal').classList.remove('hidden');
+  });
+  $('closeSettings').addEventListener('click', ()=> $('settingsModal').classList.add('hidden'));
+  $('saveSettings').addEventListener('click', ()=>{
+    state.apiKey = $('apiKeyInput').value.trim() || state.apiKey;
+    state.model = $('modelInput').value.trim() || state.model;
+    $('settingsModal').classList.add('hidden');
+  });
+
+  /* ---------------- Gemini API call ---------------- */
+  async function callGemini(prompt, expectJson){
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${state.apiKey}`;
+    const body = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: expectJson ? { responseMimeType: "application/json", temperature: 0.9 } : { temperature: 0.7 }
+    };
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    });
+    if(!res.ok){
+      const errText = await res.text().catch(()=> "");
+      throw new Error(`Gemini API xatolik qaytardi (${res.status}). ${errText.slice(0,200)}`);
+    }
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("") || "";
+    if(!text) throw new Error("Gemini bo'sh javob qaytardi.");
+    return text;
+  }
+
+  function safeParseJson(text){
+    let cleaned = text.trim();
+    cleaned = cleaned.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if(first !== -1 && last !== -1) cleaned = cleaned.slice(first, last+1);
+    return JSON.parse(cleaned);
+  }
+
+  /* ---------------- onboarding submit ---------------- */
+  $('profileForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('formErr').classList.add('hidden');
+
+    const ism = $('ism').value.trim();
+    const familiya = $('familiya').value.trim();
+    const yosh = $('yosh').value.trim();
+    const tajriba = $('tajriba').value.trim();
+    const otherLangs = $('otherLang').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const allLangs = [...selectedLangs, ...otherLangs];
+
+    if(!ism || !familiya || !yosh || !tajriba || allLangs.length===0){
+      $('formErr').textContent = "Iltimos barcha maydonlarni to'ldiring va kamida bitta dasturlash tilini tanlang.";
+      $('formErr').classList.remove('hidden');
+      return;
+    }
+
+    state.profile = { ism, familiya, yosh, tajriba, langs: allLangs };
+    show('screen-generating');
+
+    try{
+      await generateQuestions();
+      $('readyName').textContent = ism + " " + familiya;
+      show('screen-ready');
+    }catch(err){
+      show('screen-onboarding');
+      $('formErr').textContent = "Xatolik: " + err.message + " — API kalitni Sozlamalar (⚙) bo'limida tekshiring.";
+      $('formErr').classList.remove('hidden');
+    }
+  });
+
+  async function generateQuestions(){
+    $('genTitle').textContent = "Profilingiz tahlil qilinmoqda…";
+    $('genSub').textContent = "Gemini sizga mos 30 ta savolni tuzmoqda, biroz kuting";
+
+    const p = state.profile;
+    const prompt = `Sen professional dasturlash bo'yicha bilim sinovi tuzuvchi ekspertsan.
+Quyidagi nomzod profili asosida aynan 30 ta test savoli tuz:
+- Ism Familiya: ${p.ism} ${p.familiya}
+- Yosh: ${p.yosh}
+- Tajriba: ${p.tajriba} yil
+- Biladigan dasturlash tillari: ${p.langs.join(', ')}
+
+Talablar:
+- Savollar nomzodning tajribasi va bilgan tillariga mos, aralash qiyinlikda bo'lsin: taxminan 10 ta "oson", 12 ta "o'rta", 8 ta "qiyin".
+- Har bir savol aniq 4 ta javob variantiga ega bo'lsin, ulardan faqat bittasi to'g'ri.
+- Savollar dasturlash mantig'i, algoritmlar, ma'lumotlar tuzilmalari va nomzod bilgan tillarga oid bo'lsin, umumiy IQ/mantiq savollari ham 3-4 tasi bo'lsin.
+- Har bir savolga qisqa "topic" (mavzu nomi, masalan: "Algoritmlar", "JavaScript", "OOP") qo'sh.
+- difficulty maydoni faqat "oson", "o'rta" yoki "qiyin" qiymatlaridan biri bo'lsin.
+- Javobni FAQAT quyidagi JSON formatida qaytar, hech qanday qo'shimcha matn, izoh yoki markdown belgilarisiz:
+{"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"difficulty":"oson","topic":"..."}]}
+Ro'yxatda aynan 30 ta element bo'lishi shart.`;
+
+    const raw = await callGemini(prompt, true);
+    const parsed = safeParseJson(raw);
+    if(!parsed.questions || !Array.isArray(parsed.questions) || parsed.questions.length===0){
+      throw new Error("Savollar formati noto'g'ri qaytdi.");
+    }
+    state.questions = parsed.questions.slice(0,30).map(q=>({
+      question: q.question,
+      options: q.options && q.options.length===4 ? q.options : [q.options?.[0]||"A",q.options?.[1]||"B",q.options?.[2]||"C",q.options?.[3]||"D"],
+      correctIndex: typeof q.correctIndex==='number' ? q.correctIndex : 0,
+      difficulty: ['oson',"o'rta",'qiyin'].includes(q.difficulty) ? q.difficulty : 'oson',
+      topic: q.topic || "Umumiy"
+    }));
+  }
+
+  /* ---------------- ready -> quiz ---------------- */
+  $('startQuizBtn').addEventListener('click', ()=>{
+    state.currentIndex = 0;
+    state.answers = [];
+    show('screen-quiz');
+    renderQuestion();
+  });
+
+  function renderQuestion(){
+    const q = state.questions[state.currentIndex];
+    $('qNum').textContent = state.currentIndex + 1;
+    $('progressFill').style.width = (((state.currentIndex+1)/state.questions.length)*100).toFixed(1) + '%';
+    const diffMap = {"oson":"diff-oson","o'rta":"diff-orta","qiyin":"diff-qiyin"};
+    $('diffTag').className = 'diff-tag ' + (diffMap[q.difficulty] || 'diff-oson');
+    $('diffTag').textContent = q.difficulty;
+    $('qText').textContent = q.question;
+
+    const wrap = $('optionsWrap');
+    wrap.innerHTML = "";
+    const letters = ['A','B','C','D'];
+    let chosen = null;
+    q.options.forEach((opt, i)=>{
+      const div = document.createElement('button');
+      div.type = 'button';
+      div.className = 'opt';
+      div.innerHTML = `<span class="letter">${letters[i]}</span><span class="opt-text"></span>`;
+      div.querySelector('.opt-text').textContent = opt;
+      div.addEventListener('click', ()=>{
+        chosen = i;
+        wrap.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+        div.classList.add('selected');
+        $('nextBtn').disabled = false;
+        $('nextBtn').dataset.chosen = i;
+      });
+      wrap.appendChild(div);
+    });
+
+    $('nextBtn').disabled = true;
+    $('nextBtn').textContent = (state.currentIndex === state.questions.length-1) ? "Yakunlash →" : "Keyingisi →";
+
+    state.qStartTime = performance.now();
+    clearInterval(state.timerInterval);
+    $('qTimer').textContent = "00:00";
+    state.timerInterval = setInterval(()=>{
+      $('qTimer').textContent = fmtTime(performance.now() - state.qStartTime);
+    }, 250);
+  }
+
+  $('nextBtn').addEventListener('click', ()=>{
+    const q = state.questions[state.currentIndex];
+    const chosenIndex = parseInt($('nextBtn').dataset.chosen, 10);
+    const timeMs = performance.now() - state.qStartTime;
+    clearInterval(state.timerInterval);
+
+    state.answers.push({
+      question: q.question,
+      difficulty: q.difficulty,
+      topic: q.topic,
+      chosenIndex,
+      correctIndex: q.correctIndex,
+      correct: chosenIndex === q.correctIndex,
+      timeMs
+    });
+
+    if(state.currentIndex < state.questions.length - 1){
+      state.currentIndex++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  });
+
+  /* ---------------- analysis ---------------- */
+  async function finishQuiz(){
+    show('screen-analyzing');
+    try{
+      await analyzeResults();
+      show('screen-results');
+    }catch(err){
+      // fallback: local basic analysis if Gemini fails
+      renderFallbackResults(err.message);
+      show('screen-results');
+    }
+  }
+
+  async function analyzeResults(){
+    const p = state.profile;
+    const correctCount = state.answers.filter(a=>a.correct).length;
+    const totalTimeMs = state.answers.reduce((s,a)=>s+a.timeMs,0);
+    const avgTimeS = (totalTimeMs/state.answers.length/1000).toFixed(1);
+
+    const answerLines = state.answers.map((a,i)=>
+      `${i+1}. [${a.difficulty}/${a.topic}] "${a.question}" — javob: ${a.correct?'TO\'G\'RI':'NOTO\'G\'RI'}, sarflangan vaqt: ${(a.timeMs/1000).toFixed(1)}s`
+    ).join('\n');
+
+    const prompt = `Sen dasturchilarning bilim va kognitiv qobiliyatini baholovchi ekspert psixometrik tahlilchisan.
+Nomzod: ${p.ism} ${p.familiya}, ${p.yosh} yosh, ${p.tajriba} yillik tajriba, tillar: ${p.langs.join(', ')}.
+Sinov natijasi: ${correctCount}/${state.answers.length} to'g'ri javob, o'rtacha javob vaqti ${avgTimeS} soniya, umumiy vaqt ${(totalTimeMs/1000).toFixed(0)} soniya.
+
+Har bir savol bo'yicha batafsil natija:
+${answerLines}
+
+Ushbu ma'lumotlar asosida nomzodning tezligini, bilim chuqurligini, mantiqiy fikrlash doirasini va taxminiy IQ darajasini baholab, FAQAT quyidagi JSON formatida javob ber (boshqa hech narsa yozma, markdown belgilarisiz):
+{
+  "overallScore": 0-100 orasida son,
+  "iqEstimate": taxminiy IQ raqami (masalan 95-140 oralig'ida, javoblar sifati va tezligiga qarab),
+  "speedScore": 0-100,
+  "knowledgeScore": 0-100,
+  "thinkingScore": 0-100,
+  "levelLabel": "Junior" yoki "Middle" yoki "Senior" yoki "Boshlang'ich" kabi daraja nomi,
+  "strengths": ["kuchli tomon 1","kuchli tomon 2","kuchli tomon 3"],
+  "weaknesses": ["zaif tomon 1","zaif tomon 2"],
+  "summary": "2-3 gapdan iborat, o'zbek tilida, nomzodga qaratilgan umumiy tahlil paragrafi",
+  "recommendation": "1-2 gapdan iborat, o'zbek tilida, keyingi qadamlar bo'yicha tavsiya"
+}`;
+
+    const raw = await callGemini(prompt, true);
+    const parsed = safeParseJson(raw);
+    renderResults(parsed, correctCount);
+  }
+
+  function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+
+  function renderResults(r, correctCount){
+    const p = state.profile;
+    const overall = clamp(Math.round(r.overallScore ?? (correctCount/state.answers.length*100)), 0, 100);
+    const speed = clamp(Math.round(r.speedScore ?? 60), 0, 100);
+    const know = clamp(Math.round(r.knowledgeScore ?? 60), 0, 100);
+    const think = clamp(Math.round(r.thinkingScore ?? 60), 0, 100);
+    const iq = clamp(Math.round(r.iqEstimate ?? 100), 60, 170);
+
+    $('resultsName').textContent = p.ism + " " + p.familiya + " — natija";
+    $('resultsSub').textContent = `${correctCount}/${state.answers.length} savolga to'g'ri javob berdingiz.`;
+    $('levelBadge').textContent = r.levelLabel || "Baholandi";
+
+    // ring
+    const circumference = 2*Math.PI*52;
+    const ring = $('ringProg');
+    ring.setAttribute('stroke-dasharray', circumference);
+    requestAnimationFrame(()=>{
+      ring.style.strokeDashoffset = circumference - (overall/100)*circumference;
+    });
+    animateNumber($('overallScoreNum'), overall);
+
+    setMetric('mSpeed','bSpeed',speed);
+    setMetric('mKnow','bKnow',know);
+    setMetric('mThink','bThink',think);
+    setMetric('mIQ','bIQ', iq, 170);
+
+    $('summaryText').textContent = r.summary || "Tahlil natijasi tayyor.";
+    $('recommendText').textContent = r.recommendation || "";
+
+    $('strengthsList').innerHTML = "";
+    (r.strengths||[]).forEach(s=>{
+      const t = document.createElement('div'); t.className='tag strength'; t.textContent = s; $('strengthsList').appendChild(t);
+    });
+    $('weaknessesList').innerHTML = "";
+    (r.weaknesses||[]).forEach(s=>{
+      const t = document.createElement('div'); t.className='tag weak'; t.textContent = s; $('weaknessesList').appendChild(t);
+    });
+
+    renderBreakdown();
+  }
+
+  function renderFallbackResults(errMsg){
+    const correctCount = state.answers.filter(a=>a.correct).length;
+    const pct = Math.round(correctCount/state.answers.length*100);
+    renderResults({
+      overallScore: pct,
+      iqEstimate: 100,
+      speedScore: 60,
+      knowledgeScore: pct,
+      thinkingScore: 60,
+      levelLabel: "Taxminiy (AI tahlili muvaffaqiyatsiz)",
+      strengths: ["To'g'ri javoblar: " + correctCount],
+      weaknesses: ["AI tahlili ishlamadi: " + errMsg],
+      summary: "Gemini orqali chuqur tahlil olib bo'lmadi, shu sababli oddiy statistik natija ko'rsatilmoqda. API kalitingizni Sozlamalar bo'limida tekshiring.",
+      recommendation: "To'liq kognitiv tahlil olish uchun to'g'ri Gemini API kalitini kiriting va qayta urinib ko'ring."
+    }, correctCount);
+  }
+
+  function setMetric(valId, barId, val, max=100){
+    $(valId).textContent = val;
+    $(barId).style.width = clamp((val/max)*100,0,100) + '%';
+  }
+
+  function animateNumber(el, target){
+    let cur = 0;
+    const step = Math.max(1, Math.round(target/30));
+    const iv = setInterval(()=>{
+      cur += step;
+      if(cur >= target){ cur = target; clearInterval(iv); }
+      el.textContent = cur;
+    }, 20);
+  }
+
+  function renderBreakdown(){
+    const wrap = $('breakdownList');
+    wrap.innerHTML = "";
+    state.answers.forEach((a,i)=>{
+      const row = document.createElement('div');
+      row.className = 'breakdown-row';
+      row.innerHTML = `
+        <span class="bd-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="bd-q">${escapeHtml(a.question)}</span>
+        <span class="bd-status ${a.correct?'bd-correct':'bd-wrong'}">${a.correct?"TO'G'RI":"XATO"}</span>
+        <span class="bd-time">${(a.timeMs/1000).toFixed(1)}s</span>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  /* ---------------- restart ---------------- */
+  $('restartBtn').addEventListener('click', ()=>{
+    state.questions = [];
+    state.answers = [];
+    state.currentIndex = 0;
+    $('profileForm').reset();
+    selectedLangs.clear();
+    renderChips();
+    show('screen-onboarding');
+  });
+
+})();
+</script>
+</body>
+</html>
